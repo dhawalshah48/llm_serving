@@ -1,6 +1,6 @@
 # Execution plan: compression-aware LLM serving platform
 
-Living document. Update it whenever a decision changes. Last updated: 2026-11-03.
+Living document. Update it whenever a decision changes. Last updated: 2026-11-23.
 
 ## 1. Goal
 
@@ -33,6 +33,7 @@ Why: close two profile gaps (no production LLM-serving experience; no GCP/Azure)
 | D12 | GCP region: **us-central1** (L4 quota is 1 there). Keep the GKE cluster, disks and model bucket in this region. Zone to be chosen when a spot L4 is actually available. | 2026-11-03 |
 | D13 | Python tooling: stdlib `venv` (no conda/uv). Python 3.11 locally (user's venv is 3.11.15; project allows >=3.10). Package `compserve` in `src/`, installed editable. vLLM is NOT a local dependency (no CUDA on Mac); it gets installed on Delta/cloud with a pinned version. | 2026-11-03 |
 | D11 | Pace: as fast as possible. Hours per week not specified. | 2026-11-03 |
+| D14 | Chatbot SLO for all benchmarks: **TTFT <= 1.0 s and TPOT <= 100 ms** (about 10 tokens/s, near reading speed). A load level counts as within SLO when at least 95% of requests meet both; capacity at SLO = highest rate that does. Workload: ~530-token prompt, 128 output tokens (`ignore_eos`), unique prompt prefix per request (prefix caching off in effect). | 2026-11-23 |
 
 ## 4. Key technical ideas to keep in mind
 
@@ -85,8 +86,12 @@ Order rationale: measure before optimizing; compression results are the differen
 - 2026-11-16: `run_open_loop` done and verified (Poisson arrivals, seeded, latency measured from scheduled time to avoid coordinated omission, unlimited httpx connections). Debugged a real bug together: `gather` indented inside the `for` loop made it partly closed-loop (TTFT grew from lateness, not server slowness). Mock server gained `--max-concurrency` (queueing model). Verified: 3 slots, 3 req/s -> TTFT p50 0.21 s; 15 req/s -> p50 1.34 s, max 2.39 s.
 - Interview probes still unanswered by me: (a) two tokens in one chunk — effect on TTFT/ITL/TPOT; (b) benchmark reports p99 TTFT 250 ms but users see 3 s stalls — two ways the measurement tool hides it.
 - 2026-11-17: percentile summary (TTFT/TPOT/E2E/ITL, p50/p95/p99, printed in ms), rate sweep, and client error handling done and verified: good server -> 0% errors; HTTP 501 server -> 100% errors; closed port -> 100% errors. Sweep result on mock (3 slots, ~7 req/s capacity): p50 TTFT flat until ~6 req/s but p95 rises from 5 req/s (the knee shows in the tail first). Mock caveat: ITL/TPOT stay flat under load because the mock only models admission queueing; real vLLM will degrade (batch growth, preemption).
-- 2026-11-18: throughput, goodput (SLO TTFT 0.5 s, TPOT 0.03 s), `save_results` (results/<name>.json + results/raw/), and 11 unit tests (tests/test_metrics.py) done. Decision: drop Delta, use GCP only (D5). Repo to go on private GitHub.
-- (older) Next: throughput (requests/s and output tokens/s, offered vs achieved load), goodput at an SLO (proposed TTFT < 0.5 s, TPOT < 0.03 s), longer runs per rate, save results to JSON, then point the harness at real vLLM.
+- 2026-11-18: throughput, goodput (placeholder SLO for the mock: TTFT 0.5 s, TPOT 0.03 s; superseded by D14), `save_results` (results/<name>.json + results/raw/), and 11 unit tests (tests/test_metrics.py) done. Decision: drop Delta, use GCP only (D5). Repo to go on private GitHub.
+- 2026-11-18: Spot L4 VM `llm-dev` (us-central1-a, g2-standard-8, 200 GB pd-balanced, image common-cu129-ubuntu-2204-nvidia-580, driver 580.178.04) up. Python 3.10.12, venv at ~/venv on the VM. Pinned: vllm==0.31.0, torch==2.13.0, transformers==5.17.0 (CUDA 13.0 wheels).
+- 2026-11-18: vLLM 0.31.0 serving Llama 3.1 8B (fp16, max-model-len 4096, gpu-memory-utilization 0.90) on the L4. First startup failed: Triton could not compile `cuda_utils.c` because the VM lacked Python/C headers; fixed with `apt install python3.10-dev build-essential`. Baseline facts: KV cache = 3.19 GiB = 26,096 tokens (6.37x concurrency at 4,096 tokens/request); 128 KiB/token confirmed. Back-of-envelope estimate was 38k tokens: the gap (about 2 GiB) is memory reserved for the profiling run, CUDA context and CUDA graphs. Smoke test (20 requests, 1 req/s, ~140-token prompt, 64 output tokens): TTFT p50 169 ms, TPOT p50 61 ms (= about 263 GB/s, 88% of the L4's 300 GB/s peak; confirms decode is memory-bound), E2E 4.0 s. That TTFT was probably flattered by prefix caching because the prompts were identical.
+- 2026-11-18 to 2026-11-23: spot L4 in us-central1-a was preempted twice within about 30 minutes (14:46 and 15:01 PST on 2026-11-18). A spot VM cannot be converted to standard in place; recreate it from the boot disk (`--keep-disks=boot`). Went back to spot on 2026-11-20. Commands are in docs/runbook.md.
+- 2026-11-23: harness prepared for the real baseline run: ~530-token prompt (unique `[Rate R Ticket #i]` prefix to defeat prefix caching), `ignore_eos` and `max_tokens=128` for fixed output length, `prompt_tokens` taken from the server's usage chunk, CLI (`--run-name`, `--rates`, `--n-requests`, `--url`), `results/mock*` git-ignored. Mock sweep (32 slots, 300 ms TTFT, 61 ms TPOT) behaved as predicted: capacity about 4 req/s, SLO attainment 16% (= the first 32 requests) once overloaded, TPOT flat because the mock does not degrade under load.
+- Next: run the real baseline sweep (`--run-name baseline_fp16_l4`) on the L4, find the knee and capacity at SLO, then quality eval for the baseline, then Phase 2 (quantization).
 
 ## 7. Open questions
 
