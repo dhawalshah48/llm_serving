@@ -1,0 +1,46 @@
+{
+  "config": {
+    "url": "http://localhost:8000/v1/completions",
+    "n_requests": 200,
+    "max_tokens": 128,
+    "seed": 0,
+    "slo_ttft": 1.0,
+    "slo_tpot": 0.1,
+    "run_name": "baseline_fp16_l4",
+    "nominal_rate": 1.0,
+    "timestamp": "2026-11-23T13:59:59"
+  },
+  "latency": {
+    "ttft": {
+      "p50": 0.33907779393143755,
+      "p95": 0.5182431678523698,
+      "p99": 0.6410957450427531
+    },
+    "tpot": {
+      "p50": 0.07595113796456845,
+      "p95": 0.0855302191811033,
+      "p99": 0.08866020929976377
+    },
+    "e2e": {
+      "p50": 10.021568087563992,
+      "p95": 11.219949582055733,
+      "p99": 11.564732803364167
+    },
+    "itls": {
+      "p50": 0.0647364325000126,
+      "p95": 0.21757017474990334,
+      "p99": 0.23125440297981184
+    }
+  },
+  "throughput": {
+    "requests_per_second": 0.9273858912960045,
+    "output_tokens_per_second": 118.70539408588857,
+    "error_rate": 0.0,
+    "realized_offered_rate": 0.9598390228647988,
+    "mean_prompt_tokens": 540.0
+  },
+  "goodput": {
+    "requests_per_second": 0.9273858912960045,
+    "slo_attainment": 1.0
+  }
+}
