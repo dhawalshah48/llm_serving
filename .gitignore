@@ -22,3 +22,5 @@ HANDOFF.md
 results/mock*
 results/*_quick_*
 results/raw/mock*
+
+resources/
