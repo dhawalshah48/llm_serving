@@ -1,14 +1,14 @@
-from dataclasses import dataclass, field, asdict
-from datetime import datetime
-from pathlib import Path
-import httpx
+import argparse
 import asyncio
 import json
 import random
-import numpy as np
-import argparse
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from pathlib import Path
 from time import perf_counter
 
+import httpx
+import numpy as np
 
 BASE_PROMPT = """You are a helpful assistant for a company that sells home internet service. Read the customer support conversation below and answer the question at the end.
 
