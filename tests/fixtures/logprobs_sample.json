@@ -1,0 +1,179 @@
+{
+  "token_ids": [
+    128000,
+    791,
+    6864,
+    315,
+    9822,
+    374,
+    12366,
+    13
+  ],
+  "response": {
+    "id": "cmpl-82292ee438a8e512",
+    "object": "text_completion",
+    "created": 1796133189,
+    "model": "meta-llama/Llama-3.1-8B",
+    "choices": [
+      {
+        "index": 0,
+        "text": "<|begin_of_text|>The capital of France is Paris. The",
+        "logprobs": {
+          "text_offset": [
+            0,
+            17,
+            20,
+            28,
+            31,
+            38,
+            41,
+            47,
+            48
+          ],
+          "token_logprobs": [
+            null,
+            -3.6471500396728516,
+            -8.424260139465332,
+            -0.5447092056274414,
+            -4.242613792419434,
+            -1.1434650421142578,
+            -1.9781814813613892,
+            -1.067987084388733,
+            -1.551897644996643
+          ],
+          "tokens": [
+            "<|begin_of_text|>",
+            "The",
+            " capital",
+            " of",
+            " France",
+            " is",
+            " Paris",
+            ".",
+            " The"
+          ],
+          "top_logprobs": [
+            null,
+            {
+              "The": -3.6471500396728516,
+              "Question": -1.1784001588821411
+            },
+            {
+              " capital": -8.424260139465332,
+              " ": -3.764103889465332
+            },
+            {
+              " of": -0.5447092056274414
+            },
+            {
+              " France": -4.242613792419434,
+              " the": -1.4535512924194336
+            },
+            {
+              " is": -1.1434650421142578
+            },
+            {
+              " Paris": -1.9781814813613892,
+              " a": -1.7281814813613892
+            },
+            {
+              ".": -1.067987084388733
+            },
+            {
+              " The": -1.551897644996643
+            }
+          ]
+        },
+        "finish_reason": "length",
+        "stop_reason": null,
+        "token_ids": null,
+        "prompt_logprobs": [
+          null,
+          {
+            "791": {
+              "logprob": -3.6471500396728516,
+              "rank": 4,
+              "decoded_token": "The"
+            },
+            "14924": {
+              "logprob": -1.1784001588821411,
+              "rank": 1,
+              "decoded_token": "Question"
+            }
+          },
+          {
+            "6864": {
+              "logprob": -8.424260139465332,
+              "rank": 699,
+              "decoded_token": " capital"
+            },
+            "220": {
+              "logprob": -3.764103889465332,
+              "rank": 1,
+              "decoded_token": " "
+            }
+          },
+          {
+            "315": {
+              "logprob": -0.5447092056274414,
+              "rank": 1,
+              "decoded_token": " of"
+            }
+          },
+          {
+            "9822": {
+              "logprob": -4.242613792419434,
+              "rank": 4,
+              "decoded_token": " France"
+            },
+            "279": {
+              "logprob": -1.4535512924194336,
+              "rank": 1,
+              "decoded_token": " the"
+            }
+          },
+          {
+            "374": {
+              "logprob": -1.1434650421142578,
+              "rank": 1,
+              "decoded_token": " is"
+            }
+          },
+          {
+            "12366": {
+              "logprob": -1.9781814813613892,
+              "rank": 2,
+              "decoded_token": " Paris"
+            },
+            "264": {
+              "logprob": -1.7281814813613892,
+              "rank": 1,
+              "decoded_token": " a"
+            }
+          },
+          {
+            "13": {
+              "logprob": -1.067987084388733,
+              "rank": 1,
+              "decoded_token": "."
+            }
+          }
+        ],
+        "prompt_token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.31.0-96816a63",
+    "usage": {
+      "prompt_tokens": 8,
+      "total_tokens": 9,
+      "completion_tokens": 1,
+      "prompt_tokens_details": null,
+      "completion_tokens_details": null
+    },
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  }
+}
